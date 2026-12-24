@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Herb Garden</title>
+<meta name="claude:search" content="An educational garden game about culinary herbs. Players play quick mini-games — identifying herbs from their features, herb trivia, plant-family sorting and a matching game — and win herbs that grow from seedlings to flowering plants in an illustrated cottage garden where plots line a winding brick-edged flagstone path up to a stone wall and blue gate; players can rearrange the plants. Each herb has an almanac card with its botanical name, family, identifying features and facts. Similar to a quiz game crossed with a collecting game. It opens with a wrapped Christmas present to unwrap and a gift card. A watering can waters herbs one at a time, each on its own schedule, with watering tips. Milestones earn special flowers such as roses and sunflowers for the garden wall.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4d2e">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Herb Garden">
+<style>
+@font-face{font-family:Fraunces;font-weight:700;font-style:normal;font-display:swap;src:url(fraunces-700.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:400;font-style:normal;font-display:swap;src:url(nunito-400.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:600;font-style:normal;font-display:swap;src:url(nunito-600.woff2) format('woff2')}
+@font-face{font-family:Nunito;font-weight:800;font-style:normal;font-display:swap;src:url(nunito-800.woff2) format('woff2')}
+@font-face{font-family:'Mountains of Christmas';font-weight:700;font-style:normal;font-display:swap;src:url(mountains-of-christmas-700.woff2) format('woff2')}
+/* Safe areas for iPhone home-screen use */
+html header{padding-top:calc(28px + env(safe-area-inset-top,0px))}
+html .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+html footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+html .ovi{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+html #gift{padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+/* Install banner */
+#pwa{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#fffaf0;color:#1b2a1e;border:2px solid #f4c430;border-radius:14px;padding:8px 6px 8px 14px;box-shadow:0 8px 24px #0005;font:600 15px/1.35 Nunito,system-ui,sans-serif}
+#pwa[hidden]{display:none}#pwa span{flex:1}
+#pwai{background:#1e7a3c;color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 18px;font:800 15px Nunito,system-ui,sans-serif}
+#pwax{background:none;border:0;min-width:44px;min-height:44px;font-size:24px;line-height:1;color:#4d5f50}
+</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1710);--ink:light-dark(#1b2a1e,#e8f0e6);--mut:light-dark(#4d5f50,#a9b8a8);--leaf:light-dark(#1f4d2e,#13301c);--leaf2:light-dark(#2c6640,#1d4229);--sun:#f4c430;--soil:#5a3a22;--wood:#a8693a;--card:light-dark(#f1f5ee,#17241a);--line:light-dark(#d5dfd1,#2a3b2d);--ok:light-dark(#1f7a3a,#5fd07f);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+html.gifting,html.gifting body{overflow:hidden;height:100%}
+#gift{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,5vh,40px);padding:24px 16px;background:radial-gradient(circle at 50% 38%,#d83a3a,#9b1717 55%,#6e0d0d);color:#fff;overscroll-behavior:contain;overflow:hidden;transition:opacity .8s}
+#gift[hidden]{display:none}#gift.bye{opacity:0;pointer-events:none}
+#gsnow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gtop{position:relative;text-align:center;transition:opacity .4s}
+.gtop h2{font:700 clamp(32px,8.5vw,48px)/1.1 'Mountains of Christmas',Fraunces,serif;margin:0}
+.gtop p{margin:6px 0 0;font-weight:800;font-size:17px;color:#ffe9a8}
+#gift.opened .gtop{opacity:0}
+#gbox{--w:min(62vw,270px);position:relative;width:var(--w);height:calc(var(--w)*.95);background:none;border:0;padding:0;cursor:pointer;animation:wob 4.5s ease-in-out 1s infinite;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+#gbox::after{content:'';position:absolute;left:4%;right:4%;bottom:-5%;height:8%;background:#0004;border-radius:50%;z-index:-1;transition:opacity .4s}
+@keyframes wob{0%,76%,100%{transform:rotate(0)}80%{transform:rotate(-4deg)}84%{transform:rotate(3.5deg)}88%{transform:rotate(-2.5deg)}92%{transform:rotate(1.5deg)}}
+#gift.opened #gbox{animation:none}#gift.opened #gbox::after{opacity:0}
+.gh{position:absolute;bottom:0;width:50%;height:70%;background:repeating-linear-gradient(45deg,#1b6e36 0 12px,#21813f 12px 24px);transition:transform .9s cubic-bezier(.5,-.2,.7,1) .35s,opacity .9s .35s}
+.gxl{left:0;border-radius:8px 0 0 8px}.gxr{right:0;border-radius:0 8px 8px 0;box-shadow:inset -10px 0 0 #0002}
+.gh::before{content:'';position:absolute;left:0;right:0;top:42%;height:13%;background:linear-gradient(#ffe07a,#e0a91f)}
+.gxl::after,.gxr::after{content:'';position:absolute;top:0;bottom:0;width:9%;background:linear-gradient(90deg,#f6cf4f,#e3ac22)}
+.gxl::after{right:0}.gxr::after{left:0}
+.glid{position:absolute;top:13%;left:-5%;width:110%;height:19%;background:repeating-linear-gradient(45deg,#16602e 0 12px,#1c7437 12px 24px);border-radius:7px;box-shadow:0 5px 0 #0003;z-index:2;transition:transform 1s cubic-bezier(.3,.6,.4,1) .15s}
+.glid::after{content:'';position:absolute;top:0;bottom:0;left:50%;width:16.4%;transform:translateX(-50%);background:linear-gradient(90deg,#ffe07a,#e0a91f)}
+.gbow{position:absolute;top:0;left:50%;width:52%;height:20%;transform:translateX(-50%);z-index:3;transition:transform .8s cubic-bezier(.3,.6,.4,1),opacity .8s}
+.gbow i{position:absolute;display:block}
+.gbow .lp{bottom:-12%;width:50%;height:115%;border:clamp(6px,2.4vw,9px) solid #f4c430;border-radius:50%/60% 60% 40% 40%}
+.gbow .l{left:3%;transform:rotate(-22deg);transform-origin:100% 100%}.gbow .r{right:3%;transform:rotate(22deg);transform-origin:0 100%}
+.gbow .k{left:50%;bottom:-22%;width:22%;height:46%;transform:translateX(-50%);background:radial-gradient(circle at 40% 35%,#ffe58a,#d49a12);border-radius:40%}
+.gtag{position:absolute;left:-30%;top:14%;width:60%;padding:12px 4px 8px;background:#fff6dc;color:#8e1414;font:700 clamp(13px,3.6vw,16px)/1.1 'Mountains of Christmas',serif;text-align:center;border-radius:5px;transform:rotate(-16deg);box-shadow:0 3px 6px #0005;z-index:1}
+.gtag::before{content:'';position:absolute;top:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#9b1717}
+.gtag::after{content:'';position:absolute;top:6px;left:56%;width:72%;height:2px;background:#f4c430;transform-origin:0 50%;transform:rotate(-24deg)}
+#gift.opened .gbow{transform:translate(calc(-50% - 30vw),-80vh) rotate(-500deg);opacity:0}
+#gift.opened .glid{transform:translate(38vw,-90vh) rotate(420deg)}
+#gift.opened .gxl{transform:translate(-60vw,30vh) rotate(-40deg);opacity:0}
+#gift.opened .gxr{transform:translate(60vw,30vh) rotate(40deg);opacity:0}
+.gcard{position:absolute;left:50%;top:50%;width:min(88vw,400px);max-height:calc(100% - 32px);overflow:auto;transform:translate(-50%,-50%) scale(.5);opacity:0;transition:transform .55s cubic-bezier(.2,1.5,.4,1),opacity .3s;background:#fffaf0;color:#2a1a12;border-radius:18px;padding:24px 22px 22px;text-align:center;box-shadow:0 0 0 6px #fffaf0,0 0 0 9px #f4c430,0 24px 50px #0007}
+.gcard[hidden]{display:none}.gcard.pop{transform:translate(-50%,-50%) scale(1);opacity:1}
+.gcard h2{font:700 clamp(36px,9.5vw,48px)/1.05 'Mountains of Christmas',Fraunces,serif;color:#b3171c;margin:0 0 12px}
+.gcard p{margin:0 0 12px;font-size:17px}
+.gcard .sig{font:700 28px/1 'Mountains of Christmas',Fraunces,serif;color:#1e7a3c;margin-bottom:16px}
+.gcard .what{font-size:14px;color:#6b5a4c;border-top:1px dashed #d8c7a8;padding-top:12px}
+#gopen{width:100%;min-height:52px;border:0;border-radius:999px;background:#1e7a3c;color:#fff;font:800 18px Nunito,system-ui,sans-serif;box-shadow:0 4px 0 #125226;margin-top:4px}
+#gift.rm .gtop,#gift.rm #gbox{display:none}
+.wrapup{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;padding:0 4px;font-size:14px}
+</style>
+<div id="gift" hidden role="dialog" aria-modal="true" aria-label="A Christmas present for Mum">
+  <canvas id="gsnow" aria-hidden="true"></canvas>
+  <div class="gtop"><h2>Something's growing for Mum…</h2><p>Tap to unwrap</p></div>
+  <button id="gbox" aria-label="Unwrap your present">
+    <span class="gh gxl"><span class="gtag">To Mum,<br>love Gem</span></span><span class="gh gxr"></span>
+    <span class="glid"></span>
+    <span class="gbow"><i class="lp l"></i><i class="lp r"></i><i class="k"></i></span>
+  </button>
+  <div class="gcard" id="gcard" hidden>
+    <h2>Merry Christmas, Mum!</h2>
+    <p>A virtual garden where you can refresh your already extensive botanical knowledge and grow your favourite herbs all year round!</p>
+    <div class="sig">Love Gem</div>
+    <p class="what">The Herb Garden: play herb games and grow your own virtual garden.</p>
+    <button id="gopen">Step into your garden</button>
+  </div>
+</div>
+<script>try{if(localStorage.getItem('herbGarden.unwrapped')!=='1')throw 0}catch(e){document.documentElement.classList.add('gifting');document.getElementById('gift').hidden=false}</script>
+
+<style>
+header{background:var(--leaf);color:#f3f8ef;padding:28px 0 36px}
+header h1{font-size:clamp(34px,6vw,52px)}
+.ded{max-width:62ch;margin:0 0 22px;padding:14px 16px;border-radius:12px;background:#ffffff14;border-left:4px solid var(--sun);font:italic 400 17px/1.5 Fraunces,Georgia,serif;color:#f3f8ef}
+.ded b{font-weight:700;font-style:normal;display:block}.ded span{display:block;margin-top:6px;font-weight:700;color:var(--sun)}
+header p{margin:8px 0 0;max-width:60ch;color:#cfe3cb}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:18px 0 20px}
+.stats div{font-size:14px;color:#cfe3cb}.stats b{display:block;font:700 28px/1 Fraunces,serif;color:var(--sun)}
+.hgrid{display:grid;gap:22px}
+@media(min-width:900px){.hgrid{grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:40px;align-items:start}}
+.garden{position:relative;isolation:isolate;aspect-ratio:400/800;width:100%;max-width:520px;margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 10px 30px #0005;background:#7a5232}
+.garden>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pl{position:absolute;padding:0;border:0;background:none;transform:translate(-50%,-100%);color:#3b2a1a;-webkit-tap-highlight-color:transparent}
+.pl svg{display:block;width:100%;aspect-ratio:100/105;overflow:visible}
+.tag{position:absolute;z-index:1000;transform:translate(-50%,2px);white-space:nowrap;background:#fffaf0;color:#3b2a1a;font:800 11px/1.25 Nunito,system-ui,sans-serif;padding:2px 6px;border-radius:5px;box-shadow:0 1px 3px #0006;pointer-events:none}
+.tag.e{font-weight:600;color:#6b5a44;background:#fffaf0d9}
+.pl.sel svg{filter:drop-shadow(0 0 3px #f4c430) drop-shadow(0 0 3px #f4c430)}.tag.s{background:#f4c430}
+.pl.dry:not(.wet) svg{filter:saturate(.5) brightness(.93);transform:scaleY(.93);transform-origin:50% 100%}
+.pl svg{transition:filter .4s,transform .4s}.pl.perk svg{animation:perk .8s}
+@keyframes perk{40%{transform:scale(1.08,1.12)}70%{transform:scale(.97,.95)}}
+#can{position:absolute;left:71%;top:15.6%;width:21%;z-index:1001;padding:0;border:0;background:none;transition:left 1s ease-in-out,top 1s ease-in-out,transform .6s ease-in-out;transform-origin:60% 50%;-webkit-tap-highlight-color:transparent}
+#can svg{display:block;width:100%;aspect-ratio:84/56;overflow:visible}
+#can.pour{transform:rotate(-28deg)}#can:focus-visible{outline:3px solid #f4c430;border-radius:8px}
+#can .tag{display:none;top:100%;left:50%}.garden.thirsty #can:not(.busy) .tag,.wmode #can:not(.busy) .tag{display:block}
+.wmode #can{filter:drop-shadow(0 0 6px #fff8c4)}
+.wmode .tag.d::before{content:'';display:inline-block;width:7px;height:9px;margin-right:4px;border-radius:50%/60% 60% 40% 40%;background:#3d9be0;vertical-align:-1px}
+.thirsty:not(.wmode) #can:not(.busy){animation:nudge 3s ease-in-out infinite}@keyframes nudge{0%,80%,100%{transform:rotate(0)}86%{transform:rotate(-10deg)}93%{transform:rotate(6deg)}}
+.drop{position:absolute;z-index:1001;width:1.4%;aspect-ratio:2/3;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#5fb6e8;pointer-events:none;animation:fall .9s ease-in forwards}
+@keyframes fall{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,500%);opacity:0}}
+.gtoast{position:absolute;left:4%;right:4%;top:2.5%;z-index:1002;display:block;text-align:left;background:#fffaf0;color:#2a1a12;border:0;border-radius:12px;padding:10px 14px;font:15px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 6px 20px #0005}
+.gtoast[hidden]{display:none}.gtoast b{display:block;color:#1e7a3c}
+.fw{position:absolute;padding:0;border:0;background:none;transform:translate(-50%,-100%);-webkit-tap-highlight-color:transparent}
+.fw svg{display:block;width:100%;aspect-ratio:60/110;overflow:visible}.fw.new svg{animation:perk .9s 2}
+.flw{padding:8px 0 30px}.flw h2{font-size:32px}.flw>.wrap>p{color:var(--mut);margin:6px 0 18px}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-height:44px}
+.fc svg{width:52px;aspect-ratio:60/110;display:block}.fc.lock svg{filter:grayscale(1) opacity(.3)}
+.fc b{font-size:15px}.fc span{font-size:13px;color:var(--mut)}
+.fbar{width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.fbar i{display:block;height:100%;background:var(--ok)}
+.fnew{margin:14px auto 0;max-width:420px;display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:2px solid var(--sun);border-radius:14px;padding:10px 14px}
+.fnew svg{width:40px;flex:none;aspect-ratio:60/110}
+.pl:focus-visible{outline:3px solid #f4c430;outline-offset:2px;border-radius:6px}
+.gtools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px}
+.tool{background:#ffffff1f;color:#fff;border:1px solid #ffffff55;border-radius:999px;min-height:44px;padding:8px 18px;font-weight:800}
+.tool.on{background:var(--sun);color:#1b2a1e;border-color:transparent}
+.gtools span{color:#cfe3cb;font-size:14px}
+</style>
+<header>
+  <div class="wrap hgrid">
+    <div>
+      <div class="ded"><b>To Mum,</b> a virtual garden where you can refresh your already extensive botanical knowledge and grow your favourite herbs all year round! <span>Love Gem</span></div>
+      <h1>The Herb Garden</h1>
+      <p>Play quick games about herbs. Every round you win grows a herb in your garden — from seedling, to full plant, to bloom.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div>
+      <div class="garden" id="garden">
+        <svg viewBox="0 0 400 800" aria-hidden="true"><defs>
+          <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd6f0"/><stop offset="1" stop-color="#eaf6fb"/></linearGradient>
+          <pattern id="st" width="40" height="22" patternUnits="userSpaceOnUse"><rect width="40" height="22" fill="#cfae74"/><rect x=".5" y=".5" width="23" height="10" rx="3" fill="#ecd29d"/><rect x="24.5" y=".5" width="15" height="10" rx="3" fill="#e3c68c"/><rect x="-7" y="11.5" width="17" height="10" rx="3" fill="#e6cb93"/><rect x="10.5" y="11.5" width="21" height="10" rx="3" fill="#f0dbab"/><rect x="32.5" y="11.5" width="17" height="10" rx="3" fill="#e6cb93"/></pattern>
+          <pattern id="mu" width="14" height="12" patternUnits="userSpaceOnUse"><rect width="14" height="12" fill="#7d5535"/><circle cx="3" cy="3" r="1.3" fill="#946746"/><circle cx="10" cy="8" r="1.1" fill="#62402a"/><circle cx="11" cy="2" r=".8" fill="#946746"/></pattern>
+        </defs>
+          <rect width="400" height="280" fill="url(#sk)"/>
+          <circle cx="345" cy="45" r="15" fill="#ffd54a"/><circle cx="345" cy="45" r="24" fill="#ffd54a" opacity=".25"/>
+          <g fill="#fff"><ellipse cx="110" cy="48" rx="24" ry="8"/><ellipse cx="126" cy="41" rx="14" ry="9"/><ellipse cx="245" cy="30" rx="18" ry="6"/></g>
+          <g fill="#78ad4f"><circle cx="20" cy="150" r="34"/><circle cx="70" cy="135" r="30"/><circle cx="300" cy="140" r="30"/><circle cx="345" cy="118" r="34"/><circle cx="392" cy="138" r="32"/></g>
+          <g fill="#5f9a3e"><circle cx="45" cy="165" r="22"/><circle cx="325" cy="165" r="22"/><circle cx="385" cy="168" r="24"/></g>
+          <path d="M238 178l18-26h58l18 26z" fill="#9b5a3c"/><rect x="250" y="156" width="10" height="16" fill="#8a4f34"/>
+          <rect x="0" y="180" width="400" height="98" fill="url(#st)"/><rect x="0" y="175" width="400" height="7" fill="#c9a66a"/>
+          <rect x="166" y="164" width="16" height="114" fill="#dcbc80"/><rect x="218" y="164" width="16" height="114" fill="#dcbc80"/><rect x="163" y="159" width="22" height="7" fill="#c9a66a"/><rect x="215" y="159" width="22" height="7" fill="#c9a66a"/>
+          <path d="M182 278V206q18-14 36 0v72z" fill="#8ccad6"/><g stroke="#6aaab8" fill="none"><path d="M191 278V201M200 278V199M209 278V201" stroke-width="1.2"/><path d="M182 222h36M182 262h36M184 260l34-36" stroke-width="3.5"/></g><circle cx="212" cy="240" r="2" fill="#4c6d74"/>
+          <g fill="#5e9a44"><circle cx="12" cy="200" r="16"/><circle cx="40" cy="188" r="14"/><circle cx="70" cy="200" r="13"/><circle cx="22" cy="228" r="15"/><circle cx="52" cy="226" r="13"/><circle cx="90" cy="220" r="11"/><circle cx="14" cy="258" r="14"/><circle cx="44" cy="256" r="12"/></g>
+          <g fill="#f39ab6"><circle cx="16" cy="194" r="7"/><circle cx="46" cy="184" r="6"/><circle cx="72" cy="204" r="6"/><circle cx="28" cy="224" r="7"/><circle cx="88" cy="222" r="5"/><circle cx="12" cy="254" r="6"/><circle cx="48" cy="252" r="5.5"/></g>
+          <g fill="#e46f93" opacity=".7"><circle cx="17" cy="195" r="3"/><circle cx="29" cy="225" r="3"/><circle cx="13" cy="255" r="2.5"/></g>
+          <rect x="0" y="276" width="400" height="524" fill="url(#mu)"/>
+          <g id="gpath"></g>
+          <g id="gdeco"></g>
+        </svg>
+        <div id="plots"></div>
+        <button id="can" aria-label="Water your herbs"><svg viewBox="-6 -8 84 56" aria-hidden="true"><path d="M28 16h44l-4 30H32z" fill="#f2c94c"/><path d="M32 16q18-26 36 0" stroke="#e0b234" stroke-width="5" fill="none"/><path d="M30 30L4 14" stroke="#f2c94c" stroke-width="6" stroke-linecap="round"/><ellipse cx="2" cy="12" rx="6" ry="4" transform="rotate(-30 2 12)" fill="#e0b234"/><rect x="28" y="14" width="44" height="5" rx="2" fill="#e8bd3c"/></svg><span class="tag">Tap to water</span></button>
+        <button class="gtoast" id="gtoast" hidden role="status"></button>
+      </div>
+      <div class="gtools"><button class="tool" id="arrange">Rearrange garden</button><span id="ahint"></span></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.games{padding:36px 0 20px}
+.games h2{font-size:32px}
+.games>.wrap>p{color:var(--mut);margin:6px 0 20px}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.g h3{font-size:22px}.g p{margin:0;color:var(--mut);flex:1}
+.g .rule{font-size:14px;color:var(--ink);font-weight:600}
+.btn{background:var(--leaf2);color:#fff;border:0;border-radius:999px;padding:11px 20px;min-height:44px;font-weight:800}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.g .btn{align-self:flex-start}
+</style>
+<section class="games">
+  <div class="wrap">
+    <h2>Choose a game</h2>
+    <p>Score 4 or more out of 6 to win a herb you answered correctly. A perfect round makes it grow twice.</p>
+    <div class="gl">
+      <div class="g"><h3>Leaf detective</h3><p>Read the field-guide clues and look at the plant, then name the herb.</p><div class="rule">6 plants</div><button class="btn" data-play="detective">Play</button></div>
+      <div class="g"><h3>Herb trivia</h3><p>History, names, cooking and botany — including the Latin names gardeners use.</p><div class="rule">6 questions</div><button class="btn" data-play="trivia">Play</button></div>
+      <div class="g"><h3>Family tree</h3><p>Sort herbs into their plant families: the mint, carrot, onion, laurel and daisy families.</p><div class="rule">6 herbs</div><button class="btn" data-play="family">Play</button></div>
+      <div class="g"><h3>Feature match</h3><p>Pair each herb with the feature that gives it away. Tap a herb, then its feature.</p><div class="rule">5 pairs · up to 2 mistakes</div><button class="btn" data-play="match">Play</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{padding:10px 0 40px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+</style>
+<section class="flw"><div class="wrap"><h2>Special flowers</h2><p>Reach milestones to earn flowers. Each one is planted along the foot of the garden wall.</p><div class="fl" id="flist"></div></div></section>
+
+<footer><div class="wrap"><span>Your garden is saved in this browser.</span><button class="wrapup" id="rewrap">Wrap the present up again</button><button class="btn alt" id="reset">Reset garden</button></div></footer>
+
+<style>
+#ov{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:10}
+#ov[hidden]{display:none}
+.ovi{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.bar h3{font-size:20px}
+.x{background:var(--card);border:1px solid var(--line);border-radius:999px;width:44px;height:44px;font-size:22px;line-height:1}
+.dots{display:flex;gap:6px;margin-bottom:16px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots i.y{background:var(--ok)}.dots i.n{background:var(--bad)}.dots i.c{background:var(--sun)}
+.spr{width:min(220px,60vw);margin:0 auto;display:block;background:radial-gradient(ellipse at 50% 90%,#6b4529,#3e2716 70%);border-radius:16px}
+.q{font:700 clamp(22px,4.5vw,28px)/1.15 Fraunces,serif;margin:14px 0 10px}
+.clues{margin:0 0 14px;padding-left:20px}.clues li{margin:4px 0}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;font-weight:600}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,var(--card))}
+.fb{margin-top:16px;padding:14px;border-radius:12px;background:var(--card);border-left:5px solid var(--sun)}
+.fb p{margin:0 0 12px}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px}
+.mt div{display:grid;gap:10px;align-content:start}
+.opt.sel{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 18%,var(--card))}
+.opt.done{opacity:.55;border-color:var(--ok)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.end{text-align:center}.end .q{margin-top:8px}.end p{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.alm h2{font-size:34px}.alm .lat{font-style:italic;color:var(--mut);margin:4px 0 2px}
+.alm h4{margin:18px 0 6px;font-size:15px}
+.alm ul{margin:0;padding-left:20px}.alm li{margin:5px 0}
+.grow{display:flex;gap:6px;margin-top:6px}.grow i{flex:1;font-style:normal;font-size:13px;text-align:center;padding:6px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.grow i.on{background:var(--leaf2);color:#fff;border-color:transparent}
+</style>
+<div id="ov" hidden role="dialog" aria-modal="true"><div class="ovi" id="ovi"></div></div>
+
+<script>
+{
+const F={lam:'Mint family (Lamiaceae)',api:'Carrot family (Apiaceae)',ama:'Onion family (Amaryllidaceae)',lau:'Laurel family (Lauraceae)',ast:'Daisy family (Asteraceae)'};
+const FN={lam:'Look for square stems and leaves in opposite pairs.',api:'Look for flowers in flat umbrellas (umbels) and often hollow stems.',ama:'Onions, garlic and leeks are close cousins.',lau:'Aromatic evergreen trees and shrubs — cinnamon and avocado are relatives.',ast:'One of the biggest plant families — sunflowers, lettuce and chamomile are relatives.'};
+const H=[
+{id:'basil',n:'Basil',l:'Ocimum basilicum',f:'lam',form:'leafy',lc:'#45a33d',leaf:[5.5,8],pairs:4,stems:4,len:[45,20],fl:'spike',fc:'#ffffff',tag:'Glossy oval leaves; hates frost',
+clues:['Glossy, oval, bright green leaves in opposite pairs on a square stem','Sweet, clove-like scent; the plant is killed by the first frost','Small white flower spikes at the tips — pinch them off to keep leaves coming'],
+tr:[{q:'Which Italian sauce blends this herb with pine nuts, garlic, oil and cheese?',a:'Basil',w:['Parsley','Sage','Dill'],why:'Pesto alla Genovese is made with sweet basil.'},{q:'Basil’s name comes from the Greek “basileus”. What does it mean?',a:'King',w:['Sweet','Green','Garden'],why:'Basil has long been called the “royal herb”.'}]},
+{id:'mint',n:'Mint',l:'Mentha spicata',f:'lam',form:'leafy',lc:'#5cb85c',leaf:[5,7],pairs:5,stems:5,len:[45,25],fl:'spike',fc:'#c9a6e0',tag:'Spreads fast by underground runners',
+clues:['Toothed, wrinkled leaves in opposite pairs on square stems','Spreads fast by underground runners — best kept in a pot','A cool, fresh scent when you rub a leaf'],
+tr:[{q:'Why do gardeners often plant mint in a sunken pot?',a:'It spreads aggressively by runners',w:['It needs very hot roots','It dislikes rain','It only grows in clay'],why:'Mint’s underground stems (rhizomes) can take over a bed.'},{q:'What is the cooling compound in peppermint called?',a:'Menthol',w:['Thymol','Linalool','Capsaicin'],why:'Menthol triggers the same cold-sensing nerves as a drop in temperature.'}]},
+{id:'rosemary',n:'Rosemary',l:'Salvia rosmarinus',f:'lam',form:'leafy',lc:'#3d6b4a',leaf:[1.4,8],pairs:8,stems:5,len:[50,25],fl:'spike',fc:'#8fb3e8',tag:'Needle-like evergreen leaves',
+clues:['Woody evergreen shrub with needle-like leaves, dark above and pale below','Pale blue flowers from late winter into spring','Resinous, pine-like scent'],
+tr:[{q:'Rosemary’s old Latin name “ros marinus” means…',a:'Dew of the sea',w:['Rose of Mary','Mountain pine','Blue needle'],why:'It grows wild on Mediterranean sea cliffs.'},{q:'In 2017 botanists moved rosemary into which genus, alongside sage?',a:'Salvia',w:['Thymus','Mentha','Lavandula'],why:'DNA studies showed rosemary sits inside Salvia, so it became Salvia rosmarinus.'}]},
+{id:'thyme',n:'Thyme',l:'Thymus vulgaris',f:'lam',form:'leafy',lc:'#7d9a6e',leaf:[2,2.8],pairs:7,stems:9,len:[28,12],fl:'spike',fc:'#e3a6c8',tag:'Tiny leaves on low, wiry stems',
+clues:['Low, woody mini-shrub with tiny grey-green leaves','Thin wiry stems with clusters of small pink-lilac flowers','Its oil contains thymol, a strong natural antiseptic'],
+tr:[{q:'Thymol, from thyme oil, is commonly used in…',a:'Mouthwashes and antiseptics',w:['Food colouring','Perfume fixatives only','Fertiliser'],why:'Thymol kills many bacteria and fungi.'},{q:'A bundle of thyme, parsley and bay tied together for stews is called a…',a:'Bouquet garni',w:['Fines herbes','Herbes de Provence','Gremolata'],why:'It’s tied so it can be lifted out before serving.'}]},
+{id:'sage',n:'Sage',l:'Salvia officinalis',f:'lam',form:'leafy',lc:'#8fa88a',leaf:[4,10],pairs:3,stems:4,len:[42,15],fl:'spike',fc:'#8b6fd1',tag:'Velvety, pebbly grey-green leaves',
+clues:['Soft, velvety grey-green leaves with a pebbly texture','Woody base with violet-blue flower spikes','Earthy, slightly peppery scent'],
+tr:[{q:'The name Salvia comes from the Latin “salvere”, meaning…',a:'To be healthy',w:['To season','To grow tall','To smell sweet'],why:'Sage was prized as a healing herb in medieval gardens.'},{q:'In Britain, which herb is traditionally paired with onion in stuffing?',a:'Sage',w:['Dill','Coriander','Lavender'],why:'Sage and onion stuffing is a roast-dinner classic.'}]},
+{id:'lavender',n:'Lavender',l:'Lavandula angustifolia',f:'lam',form:'leafy',lc:'#9bb3a0',leaf:[1.3,7],pairs:4,stems:7,len:[55,20],span:.5,fl:'lav',fc:'#7d5bbf',tag:'Purple scented flower spikes; silvery leaves',
+clues:['Narrow, silvery-grey leaves on a bushy, woody plant','Long bare stems topped with purple flower spikes','Strong floral scent that bees love'],
+tr:[{q:'Lavender’s name is often linked to the Latin “lavare”, meaning…',a:'To wash',w:['To sleep','Purple','To dry'],why:'Romans scented their baths and laundry with it.'},{q:'Lavandula angustifolia is usually called…',a:'English lavender',w:['French lavender','Spanish lavender','Sea lavender'],why:'Despite the name, it is native to the Mediterranean.'}]},
+{id:'oregano',n:'Oregano',l:'Origanum vulgare',f:'lam',form:'leafy',lc:'#5e9450',leaf:[3.5,4],pairs:5,stems:6,len:[35,15],fl:'spike',fc:'#f0b8d0',tag:'Small rounded leaves; flavour stronger dried',
+clues:['Small, rounded, slightly hairy leaves in opposite pairs','Spreading clumps with clusters of tiny pink or white flowers','Warm, pungent flavour that gets stronger when dried'],
+tr:[{q:'Oregano’s name is often translated from Greek as…',a:'Joy of the mountain',w:['King of herbs','Little leaf','Pizza leaf'],why:'It grows wild on sunny Greek hillsides.'},{q:'Which sweeter, milder herb is oregano’s close cousin in the same genus?',a:'Marjoram',w:['Tarragon','Chervil','Sorrel'],why:'Sweet marjoram is Origanum majorana.'}]},
+{id:'parsley',n:'Parsley',l:'Petroselinum crispum',f:'api',form:'lobe',lc:'#2f8f3a',pairs:3,stems:6,len:[35,15],fl:'umbel',fc:'#d7e36a',tag:'Curly or flat toothed leaves',
+clues:['Bright green leaves split into toothed segments — flat or tightly curled','A biennial that flowers in its second year with yellow-green umbrellas','Fresh, grassy flavour'],
+tr:[{q:'Parsley is a biennial. That means it…',a:'Lives two years, flowering in the second',w:['Flowers twice a year','Lives for many years','Must be sown twice'],why:'In year two it bolts, flowers and sets seed.'},{q:'What are the two main kinds of parsley leaf?',a:'Curly and flat-leaf',w:['Red and green','Hairy and smooth','Round and needle'],why:'Flat-leaf (Italian) parsley has a stronger flavour.'}]},
+{id:'coriander',n:'Coriander',l:'Coriandrum sativum',f:'api',form:'cori',lc:'#3fa34d',pairs:3,stems:5,len:[45,15],fl:'umbel',fc:'#ffffff',tag:'Seeds are a spice too; bolts in heat',
+clues:['Lower leaves broad and lobed, upper leaves fine and feathery','Umbrellas of tiny white or pale pink flowers, then round seeds','Runs to seed (“bolts”) quickly in hot weather'],
+tr:[{q:'In the USA, the fresh leaves of coriander are called…',a:'Cilantro',w:['Culantro','Chervil','Lovage'],why:'Americans keep “coriander” for the dried seeds.'},{q:'Why do some people think coriander leaves taste of soap?',a:'A gene variant makes them sensitive to its aldehydes',w:['The leaves contain real soap','It is grown with detergent','Only dried leaves taste that way'],why:'A smell-receptor gene variant is linked to the soapy taste.'}]},
+{id:'dill',n:'Dill',l:'Anethum graveolens',f:'api',form:'fan',lc:'#7fb08f',pairs:5,stems:4,len:[55,20],fl:'umbel',fc:'#f0d02e',tag:'Thread-like, feathery blue-green leaves',
+clues:['Fine, thread-like blue-green leaves, soft and feathery','Tall hollow stems with wide umbrellas of yellow flowers','Grassy, slightly aniseed flavour'],
+tr:[{q:'Dill is most famous for flavouring which preserved food?',a:'Pickled cucumbers',w:['Jam','Sauerkraut only','Salted fish roe'],why:'Dill pickles use both the leaves and seed heads.'},{q:'Dill belongs to the same plant family as…',a:'Carrots',w:['Onions','Tomatoes','Roses'],why:'The carrot family (Apiaceae) all have umbrella-shaped flowers.'}]},
+{id:'chives',n:'Chives',l:'Allium schoenoprasum',f:'ama',form:'tube',lc:'#3f9a47',stems:11,len:[45,25],fl:'pom',fc:'#b07fd6',tag:'Hollow tube-shaped leaves',
+clues:['Hollow, tube-shaped leaves growing in grassy clumps','Round purple pom-pom flowers','Mild onion flavour'],
+tr:[{q:'Chives belong to the same genus as…',a:'Onions and garlic',w:['Basil and mint','Parsley and dill','Bay and cinnamon'],why:'All are in the genus Allium.'},{q:'Apart from the leaves, which part of chives is good to eat?',a:'The flowers',w:['The roots only','The seeds only','No other part'],why:'The purple florets have a gentle oniony taste in salads.'}]},
+{id:'bay',n:'Bay',l:'Laurus nobilis',f:'lau',form:'tree',lc:'#2f5d34',fl:'dots',fc:'#f3df7a',tag:'Leathery leaves on a tree',
+clues:['Thick, leathery, glossy dark-green leaves','Grows into a tree — often clipped into a lollipop shape in pots','Leaves go into stews whole and come out before serving'],
+tr:[{q:'In ancient Greece, wreaths of bay laurel were given to…',a:'Victors and poets',w:['Farmers','Newborn babies','Sailors'],why:'This is where “poet laureate” and “resting on your laurels” come from.'},{q:'Which of these herbs can grow into a tree many metres tall?',a:'Bay',w:['Thyme','Chives','Dill'],why:'Left unpruned, bay laurel becomes a large evergreen tree.'}]},
+{id:'lemonbalm',n:'Lemon balm',l:'Melissa officinalis',f:'lam',form:'leafy',lc:'#8cc152',leaf:[5.5,6.5],pairs:4,stems:5,len:[40,18],fl:'spike',fc:'#ffffff',tag:'Citrus-scented, toothed heart-shaped leaves',
+clues:['Bright green, toothed, heart-shaped leaves in opposite pairs on square stems','A strong citrus scent when you crush a leaf','Small white flowers in summer that bees adore'],
+tr:[{q:'Lemon balm’s botanical name, Melissa, is Greek for…',a:'Honeybee',w:['Lemon','Healing','Sunshine'],why:'Beekeepers once rubbed hives with it to keep swarms happy.'},{q:'Crush a lemon balm leaf and it smells of lemon. Which family is it in?',a:'The mint family',w:['The citrus family','The carrot family','The daisy family'],why:'Like mint, it has square stems and leaves in opposite pairs.'}]},
+{id:'fennel',n:'Fennel',l:'Foeniculum vulgare',f:'api',form:'fan',bulb:1,lc:'#9cc76f',pairs:6,stems:4,len:[62,20],fl:'umbel',fc:'#f0d02e',tag:'Feathery leaves; aniseed bulb at the base',
+clues:['Feathery, thread-like leaves on tall, stout stems — taller than dill','Strong aniseed scent and flavour','Yellow flower umbrellas; one type forms a swollen bulb at its base'],
+tr:[{q:'Which type of fennel is grown for its swollen, crunchy bulb?',a:'Florence fennel',w:['Bronze fennel','Wild fennel','Giant fennel'],why:'Florence fennel is cooked or eaten raw in salads.'},{q:'Fennel’s aniseed flavour comes mainly from which compound?',a:'Anethole',w:['Menthol','Thymol','Citral'],why:'Anethole also flavours star anise and aniseed sweets.'}]},
+{id:'tarragon',n:'Tarragon',l:'Artemisia dracunculus',f:'ast',form:'leafy',lc:'#4f8a3c',leaf:[1.6,9],pairs:5,stems:6,len:[48,20],fl:'spike',fc:'#d9d27a',tag:'Long, narrow, smooth glossy leaves',
+clues:['Long, narrow, smooth leaves that are glossy and not toothed','A sweet aniseed or liquorice flavour','The best kind for cooking rarely makes seed, so it’s grown from cuttings or divided roots'],
+tr:[{q:'Tarragon’s species name “dracunculus” means…',a:'Little dragon',w:['Green spear','Sweet leaf','French herb'],why:'Possibly from its coiled, snake-like roots.'},{q:'Which classic French sauce is flavoured with tarragon?',a:'Béarnaise',w:['Pesto','Tzatziki','Chimichurri'],why:'Béarnaise is a buttery egg sauce with tarragon and shallots.'}]}
+];
+const STAGE=['Empty','Seedling','Grown','In bloom'];
+const $=i=>document.getElementById(i);
+let st={},played=0,G=null,layout=[],arr=false,sel=null,wat={},busy=false,wm=false,perf=0,wcount=0,won=[],fl=[],fnew=[];
+
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const rng=s=>()=>(s=(s*16807)%2147483647,(s-1)/2147483646);
+const seedOf=id=>[...id].reduce((a,c)=>a*31+c.charCodeAt(0),7)%2147483646+1;
+
+function flower(h,L){
+  const c=h.fc;let o='';
+  if(h.fl=='spike'||h.fl=='lav'){const m=h.fl=='lav'?10:6;for(let k=0;k<m;k++)o+=`<circle cx="${k%2?1.6:-1.6}" cy="${-L-2-k*2.8}" r="${2.4-k*.12}" fill="${c}" stroke="#0002" stroke-width=".4"/>`}
+  else if(h.fl=='umbel'){for(let r=0;r<7;r++){const a=(-60+r*20)*Math.PI/180,x=Math.sin(a)*10,y=-L-Math.cos(a)*9;o+=`<line x1="0" y1="${-L}" x2="${x}" y2="${y}" stroke="${h.lc}" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="1.8" fill="${c}"/>`}}
+  else if(h.fl=='pom'){o+=`<circle cy="${-L-5}" r="6" fill="${c}"/><circle cx="-2" cy="${-L-7}" r="1.4" fill="#e3c9f5"/><circle cx="2.5" cy="${-L-4}" r="1.2" fill="#e3c9f5"/>`}
+  return o;
+}
+function plantSVG(h,s,bed){
+  let g='';
+  if(s>0){
+    const R=rng(seedOf(h.id)),n=h.stems||1;
+    if(h.form=='tree'){
+      g+=`<path d="M-2 0L-1.5 -44L1.5 -44L2 0Z" fill="#6b4a2b"/>`;
+      for(let k=0;k<26;k++){const a=k*360/26+R()*14,d=4+R()*14;g+=`<g transform="translate(0 -62) rotate(${a}) translate(0 ${-d})"><ellipse cy="-8" rx="4.2" ry="9" fill="${k%2?h.lc:'#3f7a42'}"/></g>`}
+      if(s==3)for(let k=0;k<12;k++)g+=`<circle cx="${(R()-.5)*34}" cy="${-62+(R()-.5)*30}" r="1.8" fill="${h.fc}"/>`;
+    }else for(let i=0;i<n;i++){
+      const spread=h.form=='tube'?50:76,a=n==1?0:-spread/2+spread*i/(n-1)+(R()-.5)*10,L=h.len[0]+R()*h.len[1];
+      let e='';
+      if(h.form=='tube'){e=`<path d="M0 0Q${(R()-.5)*8} ${-L/2} 0 ${-L}" stroke="${h.lc}" stroke-width="3.2" stroke-linecap="round" fill="none"/>`;if(s==3&&i%3==1)e+=flower(h,L)}
+      else{
+        e=`<path d="M0 0Q${(R()-.5)*10} ${-L/2} 0 ${-L}" stroke="${h.form=='leafy'?h.lc:'#5f9a52'}" stroke-width="1.6" fill="none"/>`;
+        const P=h.pairs,span=h.span||.95;
+        for(let k=0;k<P;k++){
+          const t=.25+(span-.25)*k/Math.max(1,P-1),y=-L*t,z=1-.4*k/P;
+          for(const sd of[-1,1]){
+            const node=h.form=='cori'?(k==0?'lobe':'fan'):h.form;
+            if(node=='leafy'){const[rx,ry]=h.leaf;e+=`<g transform="translate(0 ${y}) rotate(${sd*52})"><ellipse cy="${-ry*z}" rx="${rx*z}" ry="${ry*z}" fill="${h.lc}"/></g>`}
+            else if(node=='fan'){for(let j=-2;j<=2;j++)e+=`<g transform="translate(0 ${y}) rotate(${sd*(45+j*13)})"><line y2="${-12*z}" stroke="${h.lc}" stroke-width=".9" stroke-linecap="round"/></g>`}
+            else{e+=`<g transform="translate(0 ${y}) rotate(${sd*50})"><line y2="-6" stroke="${h.lc}" stroke-width="1"/>`;for(const[cx,cy]of[[-3,-8],[3,-8],[0,-12]])e+=`<circle cx="${cx*z}" cy="${cy*z}" r="${3.6*z}" fill="${h.lc}" stroke="#1d5a24" stroke-width="${h.id=='parsley'?.8:0}"/>`;e+='</g>'}
+          }
+        }
+        if(h.form=='leafy'&&!h.span){const[rx,ry]=h.leaf;e+=`<ellipse cy="${-L-ry*.5}" rx="${rx*.6}" ry="${ry*.6}" fill="${h.lc}"/>`}
+        if(s==3)e+=flower(h,L);
+      }
+      g+=`<g transform="rotate(${a})">${e}</g>`;
+    }
+    if(h.bulb)g+=`<ellipse cy="-6" rx="11" ry="8" fill="#e8f0d6" stroke="#a9c48a" stroke-width="1"/>`;
+  }else g='<path d="M0 0V-14" stroke="#7a5534" stroke-width="2.2"/><rect x="-7.5" y="-25" width="15" height="12" rx="2" fill="#fffaf0" stroke="#7a5534" stroke-width="1.2"/><text y="-15.8" text-anchor="middle" font-size="9" font-weight="800" fill="#5a3a22">?</text>';
+  const sc=[1,.5,.8,1][s];
+  if(bed)return `<svg viewBox="0 0 100 105" aria-hidden="true"><ellipse cx="50" cy="103" rx="30" ry="5" fill="#4e321c" opacity=".8"/><g transform="translate(50 104) scale(${sc})">${g}</g></svg>`;
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="${s?h.n:'Empty plot'}"><ellipse cx="50" cy="91" rx="32" ry="5" fill="#2e1c10" opacity=".55"/><g transform="translate(50 90) scale(${sc})">${g}</g></svg>`;
+}
+
+function save(){try{localStorage.setItem('herbGarden.v1',JSON.stringify({st,played,layout,wat,perf,wcount,won,fl}))}catch(e){}}
+const CL=[[198,920,210],[228,800,170],[236,700,145],[196,610,122],[168,525,104],[184,440,86],[208,365,66],[200,312,46],[200,290,38],[200,276,36]];
+const SM=(()=>{const o=[];const P=[CL[0],...CL,CL[CL.length-1]];for(let i=1;i<P.length-2;i++)for(let k=0;k<40;k++){const t=k/40,t2=t*t,t3=t2*t,f=j=>.5*((2*P[i][j])+(-P[i-1][j]+P[i+1][j])*t+(2*P[i-1][j]-5*P[i][j]+4*P[i+1][j]-P[i+2][j])*t2+(-P[i-1][j]+3*P[i][j]-3*P[i+1][j]+P[i+2][j])*t3);o.push([f(0),f(1),f(2)])}o.push(CL[CL.length-1]);return o})();
+const NM=SM.map((p,i)=>{const a=SM[Math.max(0,i-6)],b=SM[Math.min(SM.length-1,i+6)];const dx=b[0]-a[0],dy=b[1]-a[1],m=Math.hypot(dx,dy)||1;return[-dy/m,dx/m]});
+const smooth=a=>{for(let r=0;r<6;r++)a=a.map((p,i)=>i<2||i>a.length-3?p:[(a[i-2][0]+2*a[i-1][0]+3*p[0]+2*a[i+1][0]+a[i+2][0])/9,(a[i-2][1]+2*a[i-1][1]+3*p[1]+2*a[i+1][1]+a[i+2][1])/9]);return a};
+const EL=smooth(SM.map((p,i)=>[p[0]+NM[i][0]*p[2]/2,p[1]+NM[i][1]*p[2]/2])),ER=smooth(SM.map((p,i)=>[p[0]-NM[i][0]*p[2]/2,p[1]-NM[i][1]*p[2]/2]));
+const clear=(x,y,hw,h)=>{for(const E of[EL,ER])for(const p of E)if(p[1]>y-h-6&&p[1]<y+26&&Math.abs(p[0]-x)<hw+9)return false;
+  for(let i=0;i<SM.length;i++){const p=SM[i];if(p[1]>y-h-6&&p[1]<y+26&&Math.abs(p[0]-x)<p[2]/2+hw+5)return false}return true};
+const POS=(()=>{const o=[];for(let r=0;r<8;r++)for(const sd of[-1,1]){
+  if(r==7&&sd>0)continue;
+  const y=768-56*r,s=.62+.38*(y-376)/(768-376),w=94*s,hw=Math.max(w*.44,34),h=w*.9,cx=SM.find(p=>p[1]<=y)[0];
+  let x=cx;while(x>-50&&x<450&&!clear(x,y,hw,h))x+=sd*2;
+  if((r+(sd>0?1:0))%2)x+=sd*Math.max(w*.95,hw*2+6);
+  x=Math.max(hw+2,Math.min(400-hw-2,x));o.push({x,y,w});
+}return o})();
+(function drawPath(){
+  const pts=a=>a.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  const poly='M'+pts(EL)+' L'+pts(ER.slice().reverse())+'Z';
+  const tones=['#ecd3a6','#e2c493','#f0dcb4','#e7cb9c','#e9cf9f'];
+  let stones='',dist=0,next=0,row=0;
+  for(let i=1;i<SM.length;i++){
+    dist+=Math.hypot(SM[i][0]-SM[i-1][0],SM[i][1]-SM[i-1][1]);
+    if(dist<next)continue;
+    const [cx,cy,w]=SM[i],n=NM[i],step=w*.3,cnt=row%2?2:3,ang=Math.atan2(n[1],n[0])*180/Math.PI;
+    for(let j=0;j<cnt;j++){const u=-.5+(j+.5)/cnt,x=cx+n[0]*u*w,y=cy+n[1]*u*w;stones+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(w/cnt*.44).toFixed(1)}" ry="${(step*.42).toFixed(1)}" transform="rotate(${ang.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${tones[(row*3+j)%5]}"/>`}
+    row++;next=dist+step;
+  }
+  const edge=a=>`<path d="M${pts(a)}" fill="none" stroke="#b8553b" stroke-width="7" stroke-linejoin="round" stroke-linecap="butt"/><path d="M${pts(a)}" fill="none" stroke="#e4cfae" stroke-width="7" stroke-dasharray="1.2 9"/>`;
+  document.getElementById('gpath').innerHTML=`<clipPath id="pc"><path d="${poly}"/></clipPath><path d="${poly}" fill="#b3ac84"/><g clip-path="url(#pc)">${stones}</g>${edge(EL)}${edge(ER)}`;
+})();
+document.getElementById('gdeco').innerHTML=`<g transform="translate(14 742)"><path d="M6 22h34l-4 34H10z" fill="#c76a3e"/><rect x="3" y="18" width="40" height="8" rx="2" fill="#d77b4c"/><g stroke="#6f9a52" stroke-width="1.4" fill="none"><path d="M23 18c-2-8-8-12-12-14M23 18c0-9 2-13 6-16M23 18c3-6 8-9 13-9"/></g><g fill="#d9b8e3"><circle cx="12" cy="5" r="2"/><circle cx="29" cy="3" r="2"/><circle cx="36" cy="9" r="2"/></g></g>`;
+const FLW=[
+{id:'rose',n:'Rose',l:'Rosa',c:'Get a perfect round',v:()=>[perf,1],fact:'Roses belong to the rose family (Rosaceae), along with apples, pears and strawberries. Their hips are rich in vitamin C.'},
+{id:'sunflower',n:'Sunflower',l:'Helianthus annuus',c:'Play 5 rounds',v:()=>[played,5],fact:'Young sunflowers turn to follow the sun across the sky each day. Once they bloom, most flower heads settle facing east.'},
+{id:'foxglove',n:'Foxglove',l:'Digitalis purpurea',c:'Grow a herb into bloom',v:()=>[H.filter(h=>st[h.id]==3).length,1],fact:'Every part of a foxglove is poisonous, yet it gave us digitalis, a heart medicine first described in the 1780s.'},
+{id:'tulip',n:'Tulips',l:'Tulipa',c:'Water your herbs 5 times',v:()=>[wcount,5],fact:'In the 1630s “tulip mania” swept the Netherlands, and rare striped bulbs changed hands for extraordinary prices.'},
+{id:'cornflower',n:'Cornflower',l:'Centaurea cyanus',c:'Win a round of all four games',v:()=>[won.length,4],fact:'Once a common weed of cornfields, its intense blue gave a colour its name: cornflower blue.'},
+{id:'peony',n:'Peony',l:'Paeonia lactiflora',c:'Plant 10 herbs',v:()=>[H.filter(h=>st[h.id]>0).length,10],fact:'Peonies are famously long-lived: a happy plant can keep flowering in the same spot for decades.'},
+{id:'hollyhock',n:'Hollyhock',l:'Alcea rosea',c:'Play 25 rounds',v:()=>[played,25],fact:'A cottage-garden classic in the mallow family, related to hibiscus. Its flower spikes can grow taller than a person.'},
+{id:'lily',n:'Madonna lily',l:'Lilium candidum',c:'Get 5 perfect rounds',v:()=>[perf,5],fact:'Lilies grow from bulbs made of overlapping fleshy scales. The Madonna lily has been grown for thousands of years.'}];
+const SPOT=[62,338,104,296,22,378,140,260];
+const lf=(x,y,a,rx,ry,c='#4f8a3c')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="${c}"/>`;
+const stm=(x1,y1,x2,y2,w=2)=>`<path d="M${x1} ${y1}Q${(x1+x2)/2+3} ${(y1+y2)/2} ${x2} ${y2}" stroke="#4f8a3c" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const ring=(x,y,n,r,rx,ry,c)=>{let o='';for(let k=0;k<n;k++){const a=k*360/n;o+=`<ellipse cx="${x}" cy="${y-r}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="${c}"/>`}return o};
+const FDRAW={
+ rose:()=>[[30,92,18],[17,82,12],[43,80,12],[30,68,13],[20,98,10],[41,98,10]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${r>15?'#3f7a35':'#4f8a3c'}"/>`).join('')+[[22,72],[38,66],[30,84],[45,86],[15,90],[30,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6.5" fill="#f06a95"/><circle cx="${x}" cy="${y}" r="4" fill="#e04f80"/><circle cx="${x-1}" cy="${y-1}" r="1.8" fill="#f58db0"/>`).join(''),
+ sunflower:()=>stm(30,108,30,30,3.2)+lf(21,78,-35,11,5)+lf(39,62,35,11,5)+lf(22,50,-30,8,4)+ring(30,26,16,10,3.6,8,'#f7c51e')+`<circle cx="30" cy="26" r="8.5" fill="#6b3e1e"/><circle cx="28" cy="24" r="1.2" fill="#8a5a2e"/><circle cx="32" cy="28" r="1.2" fill="#8a5a2e"/>`,
+ foxglove:()=>lf(20,104,-60,12,4)+lf(40,104,60,12,4)+lf(30,100,0,4,10)+stm(30,106,30,18,2.4)+Array.from({length:10},(_,k)=>{const y=34+k*6.6,x=30+(k%2?5.5:-5.5),r=2.6+k*.18;return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r+1.6}" fill="#c25fae"/><circle cx="${x}" cy="${y+1.5}" r="${r*.45}" fill="#f3c6e6"/>`}).join('')+`<circle cx="30" cy="22" r="2" fill="#7bb35a"/><circle cx="31" cy="28" r="2.2" fill="#9a6ab5"/>`,
+ tulip:()=>[[18,60,'#e8384f'],[30,48,'#f28cb1'],[42,56,'#f5c518']].map(([x,y,c])=>stm(x,108,x,y,2.2)+`<path d="M${x-6} ${y}q0-11 6-13q6 2 6 13q-6 6-12 0z" fill="${c}"/><path d="M${x} ${y-12}v10" stroke="#0002"/>`).join('')+lf(14,96,-15,4,14,'#5f9a52')+lf(46,94,15,4,14,'#5f9a52')+lf(30,98,5,3.5,12,'#5f9a52'),
+ cornflower:()=>[[12,62],[22,46],[32,56],[42,40],[50,60]].map(([x,y])=>stm(30,108,x,y,1.4)+ring(x,y,9,4,1.8,3.8,'#3d6fd6')+`<circle cx="${x}" cy="${y}" r="2.4" fill="#243f8f"/>`).join('')+lf(24,92,-20,2,9,'#6f9a6a')+lf(36,88,20,2,9,'#6f9a6a'),
+ peony:()=>[[30,90,20],[14,86,12],[46,84,12],[30,74,14]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#3f7a35"/>`).join('')+[[20,72],[40,70],[30,88]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="#f2a1bd"/><circle cx="${x}" cy="${y}" r="7" fill="#f7c2d4"/><circle cx="${x+1}" cy="${y-1}" r="3.6" fill="#e888a9"/>`).join(''),
+ hollyhock:()=>lf(18,98,-30,10,7,'#5f9a52')+lf(42,96,30,10,7,'#5f9a52')+stm(30,108,30,8,3)+Array.from({length:8},(_,k)=>{const y=88-k*10,x=30+(k%2?7:-7),r=6.6-k*.45;return `<circle cx="${x}" cy="${y}" r="${r}" fill="#e2557a"/><circle cx="${x}" cy="${y}" r="${r*.55}" fill="#c93b62"/><circle cx="${x}" cy="${y}" r="1.4" fill="#f7d36b"/>`}).join('')+`<circle cx="30" cy="8" r="2.2" fill="#7bb35a"/>`,
+ lily:()=>[[16,50],[34,36],[46,56]].map(([x,y])=>stm(30,108,x,y,1.8)+ring(x,y,6,6,2.8,8,'#fffdf5')+`<g stroke="#d9cfae" stroke-width=".6" fill="none">${ring(x,y,6,6,2.8,8,'none')}</g><circle cx="${x}" cy="${y}" r="2" fill="#f2c94c"/>`).join('')+lf(22,90,-25,2.5,10)+lf(38,86,25,2.5,10)+lf(28,72,-15,2,8)
+};
+const flowerSVG=id=>`<svg viewBox="0 0 60 110" aria-hidden="true">${FDRAW[id]()}</svg>`;
+function checkFlowers(){const n=FLW.filter(f=>!fl.includes(f.id)&&(([a,b])=>a>=b)(f.v())).map(f=>f.id);fl.push(...n);return n}
+function renderFlowers(){
+  $('flist').innerHTML=FLW.map(f=>{const has=fl.includes(f.id),[a,b]=f.v();return `<button class="fc${has?'':' lock'}" data-fc="${f.id}">${flowerSVG(f.id)}<b>${f.n}</b><span>${has?'In your garden':f.c}</span>${has?'':`<span class="fbar"><i style="width:${Math.min(100,a/b*100)}%"></i></span>`}</button>`}).join('');
+}
+function flowerCard(id){
+  const f=FLW.find(x=>x.id==id),has=fl.includes(id);
+  open(`<div class="bar"><h3>Special flower</h3><button class="x" data-close aria-label="Close">×</button></div><div class="alm"><div class="spr" style="padding:14px 0">${flowerSVG(id).replace('<svg ','<svg style="height:180px;display:block;margin:auto" ')}</div><h2 style="margin-top:14px">${f.n}</h2><div class="lat">${f.l}</div><h4>${has?'Earned for':'How to earn it'}</h4><p style="margin:0">${f.c}.${has?'':` Progress: ${Math.min(...f.v())} of ${f.v()[1]}.`}</p><h4>Did you know?</h4><p style="margin:0">${f.fact}</p></div>`);
+}
+const fnote=ids=>ids.map(id=>{const f=FLW.find(x=>x.id==id);return `<div class="fnew">${flowerSVG(id)}<div><b>Special flower: ${f.n}!</b><br>Earned for: ${f.c.toLowerCase()}. It’s planted by the garden wall.</div></div>`}).join('');
+function fix(l){
+  l=Array.isArray(l)?l.slice(0,H.length):[];while(l.length<H.length)l.push(null);
+  const seen=new Set();l=l.map(x=>x&&st[x]>0&&H.some(h=>h.id==x)&&!seen.has(x)&&seen.add(x)?x:null);
+  for(const h of H)if(st[h.id]>0&&!l.includes(h.id))l[l.indexOf(null)]=h.id;return l;
+}
+function renderGarden(){
+  $('plots').innerHTML=layout.map((id,i)=>{const h=id&&H.find(x=>x.id==id),s=h?st[id]||0:0,P=POS[i];return `<button class="pl${s?'':' empty'}${sel===i?' sel':''}${s&&dry(id)?' dry':''}" data-p="${i}" style="left:${P.x/4}%;top:${P.y/8}%;width:${P.w/4}%;z-index:${Math.round(P.y)}" aria-label="${s?h.n+', '+STAGE[s]:'Empty plot'}" title="${s?h.n+' · '+STAGE[s]:'Empty plot'}">${plantSVG(h,s,1)}</button>`}).join('')+layout.map((id,i)=>{const h=id&&H.find(x=>x.id==id),s=h?st[id]||0:0,P=POS[i];return `<span class="tag${s?'':' e'}${sel===i?' s':''}${s&&dry(id)?' d':''}" style="left:${P.x/4}%;top:${P.y/8}%">${s?h.n:'Empty'}</span>`}).join('');
+  const ab=$('arrange');ab.textContent=arr?'Done':'Rearrange garden';ab.classList.toggle('on',arr);
+  $('plots').insertAdjacentHTML('beforeend',fl.map((id,k)=>{const f=FLW.find(x=>x.id==id);return `<button class="fw${fnew.includes(id)?' new':''}" data-f="${id}" style="left:${SPOT[k%8]/4}%;top:${(302+(k>7?0:0))/8}%;width:${54/4}%;z-index:300" aria-label="${f.n}">${flowerSVG(id)}</button>`}).join(''));fnew=[];renderFlowers();
+  const anyDry=layout.some(id=>id&&dry(id));$('garden').classList.toggle('thirsty',anyDry);$('garden').classList.toggle('wmode',wm);
+  document.querySelector('#can .tag').textContent=wm?'Done':'Tap to water';
+  $('ahint').textContent=wm?'Watering: tap a herb to water it. Herbs with a blue drop are thirsty. Tap the can when you’re done.':arr?(sel===null?'Tap a plant, then tap the plot to move it to.':'Now tap where it should go.'):anyDry?'Some herbs are thirsty — tap the watering can, then tap a herb. Tap an empty plot to choose where your next herb grows.':'Tap an empty plot to choose where your next herb grows.';
+  const p=H.filter(h=>st[h.id]>0).length,b=H.filter(h=>st[h.id]==3).length;
+  $('stats').innerHTML=`<div><b>${p}/${H.length}</b>herbs planted</div><div><b>${b}/${H.length}</b>in bloom</div><div><b>${played}</b>rounds played</div>`;
+}
+
+const ov=$('ov'),ovi=$('ovi');
+function open(html){ovi.innerHTML=html;ov.hidden=false;document.body.style.overflow='hidden';ov.scrollTop=0;ovi.querySelector('button')?.focus({preventScroll:true})}
+function close(){ov.hidden=true;document.body.style.overflow='';G=null}
+const TITLES={detective:'Leaf detective',trivia:'Herb trivia',family:'Family tree',match:'Feature match'};
+
+function build(t){
+  if(t=='detective')return pick(H,6).map(h=>({id:h.id,prompt:'Which herb is this?',clues:h.clues,sprite:h,a:h.n,opts:shuffle([h.n,...pick(H.filter(x=>x!==h),3).map(x=>x.n)]),why:`That’s ${h.n.toLowerCase()}, <i>${h.l}</i>, from the ${F[h.f].toLowerCase()}.`}));
+  if(t=='family')return pick(H,6).map(h=>({id:h.id,prompt:`Which plant family does ${h.n.toLowerCase()} belong to?`,sprite:h,a:F[h.f],opts:Object.values(F),why:`${FN[h.f]} ${(()=>{const o=H.filter(x=>x.f==h.f&&x!==h).map(x=>x.n);return o.length?'Also in this family: '+o.join(', ')+'.':''})()}`}));
+  const pool=H.flatMap(h=>[...h.tr.map(t=>({...t,id:h.id})),{id:h.id,q:`What is the botanical (Latin) name of ${h.n.toLowerCase()}?`,a:h.l,w:pick(H.filter(x=>x!==h),3).map(x=>x.l),why:`${h.l}: the first word is the genus, the second the species.`}]);
+  return pick(pool,6).map(t=>({id:t.id,prompt:t.q,a:t.a,opts:shuffle([t.a,...t.w]),why:t.why}));
+}
+function dots(){const n=G.type=='match'?0:G.qs.length;return `<div class="dots">${Array.from({length:n},(_,k)=>`<i class="${k<G.res.length?(G.res[k]?'y':'n'):k==G.i?'c':''}"></i>`).join('')}</div>`}
+function bar(){return `<div class="bar"><div><h3>${TITLES[G.type]}</h3>${G.slot!=null?'<div style="font-size:13px;color:var(--mut)">Win to plant a herb in your chosen plot</div>':''}</div><button class="x" data-close aria-label="Close">×</button></div>`}
+function play(t,slot){G={type:t,slot:slot??null,i:0,res:[],ok:[],mist:0,qs:t=='match'?null:build(t)};if(t=='match'){G.herbs=pick(H,5);G.L=shuffle(G.herbs);G.R=shuffle(G.herbs);G.done=[];G.sel=null}draw()}
+function draw(){
+  if(G.type=='match')return drawMatch();
+  const q=G.qs[G.i];
+  open(`${bar()}${dots()}${q.sprite?`<div class="spr">${plantSVG(q.sprite,3)}</div>`:''}<div class="q">${q.prompt}</div>${q.clues?`<ul class="clues">${q.clues.map(c=>`<li>${c}</li>`).join('')}</ul>`:''}<div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-o="${k}">${o}</button>`).join('')}</div><div id="fb"></div>`);
+}
+function answer(k){
+  const q=G.qs[G.i];if(G.res.length>G.i)return;
+  const right=q.opts[k]===q.a;G.res.push(right);if(right)G.ok.push(q.id);
+  ovi.querySelectorAll('.opt').forEach((b,j)=>{if(q.opts[j]===q.a)b.classList.add('ok');else if(j==k)b.classList.add('bad');b.disabled=true});
+  ovi.querySelector('.dots').outerHTML=dots();
+  $('fb').innerHTML=`<div class="fb"><p><b>${right?'Correct!':'Not quite — it’s '+q.a+'.'}</b> ${q.why}</p><button class="btn" data-next>${G.i==G.qs.length-1?'See results':'Next'}</button></div>`;
+  ovi.querySelector('[data-next]').focus();
+}
+function drawMatch(){
+  const tag=id=>H.find(h=>h.id==id).tag;
+  open(`${bar()}<div class="q">Match each herb to its feature</div><p style="color:var(--mut);margin:0 0 14px">Tap a herb, then the feature that fits. Mistakes: <b>${G.mist}</b> of 2 allowed.</p><div class="mt"><div>${G.L.map(h=>`<button class="opt${G.done.includes(h.id)?' done':''}${G.sel==h.id?' sel':''}" data-l="${h.id}" ${G.done.includes(h.id)?'disabled':''}>${h.n}</button>`).join('')}</div><div>${G.R.map(h=>`<button class="opt${G.done.includes(h.id)?' done':''}" data-r="${h.id}" ${G.done.includes(h.id)?'disabled':''}>${tag(h.id)}</button>`).join('')}</div></div><div id="fb"></div>`);
+}
+function matchR(id,btn){
+  if(!G.sel){btn.classList.add('shake');setTimeout(()=>btn.classList.remove('shake'),400);return}
+  if(G.sel==id){G.done.push(id);G.sel=null;if(G.done.length==5){G.ok=G.herbs.map(h=>h.id);return finish()}drawMatch()}
+  else{G.mist++;btn.classList.add('bad','shake');setTimeout(()=>{if(G)drawMatch()},450)}
+}
+function reward(ids,perfect,slot){
+  const own=x=>(st[x]||0)>0;let id;
+  if(slot!=null&&!layout[slot]){
+    let p=[...new Set(ids)].filter(x=>!own(x));if(!p.length)p=H.map(h=>h.id).filter(x=>!own(x));if(!p.length)return null;id=p[Math.random()*p.length|0];
+  }else{
+    let pool=[...new Set(ids)].filter(x=>(st[x]||0)<3);
+    if(!pool.length)pool=H.map(h=>h.id).filter(x=>(st[x]||0)<3);
+    if(!pool.length)return null;
+    const m=Math.min(...pool.map(x=>st[x]||0)),c=pool.filter(x=>(st[x]||0)==m);id=c[Math.random()*c.length|0];
+  }
+  st[id]=Math.min(3,(st[id]||0)+(perfect?2:1));
+  if(!layout.includes(id)){const k=slot!=null&&!layout[slot]?slot:layout.indexOf(null);layout[k]=id}
+  return id;
+}
+function finish(){
+  const t=G.type,m=t=='match',score=m?Math.max(0,5-G.mist):G.res.filter(Boolean).length,tot=m?5:6;
+  const win=m?G.mist<=2:score>=4,perfect=m?G.mist==0:score==6;
+  played++;if(win){if(perfect)perf++;if(!won.includes(t))won.push(t)}const before={...st},rid=win?reward(G.ok,perfect,G.slot):null;const nf=checkFlowers();fnew=nf;save();renderGarden();
+  const h=rid&&H.find(x=>x.id==rid),s=rid&&st[rid];
+  const msg=!win?`<div class="q">${score}/${tot} — so close!</div><p>${m?'Make 2 mistakes or fewer':'Score 4 or more'} to win a herb. Have another go.</p>`
+    :h?`<div class="spr">${plantSVG(h,s)}</div><div class="q">${score}/${tot} — you won ${h.n.toLowerCase()}!</div><p>${!(before[rid]>0)?`It’s planted ${G.slot!=null?'in the plot you chose':'in your garden'}${s==2?' and is already fully grown, thanks to your perfect round!':' as a seedling.'}`:(s==2?'Your '+h.n.toLowerCase()+' is now fully grown.':'Your '+h.n.toLowerCase()+' is in full bloom!')+(perfect?' Perfect round — it grew twice.':'')}</p>`
+    :`<div class="q">${score}/${tot} — your whole garden is in bloom!</div><p>Every herb has flowered. Keep playing to stay sharp.</p>`;
+  G.end=true;
+  open(`${bar()}<div class="end">${msg}${fnote(nf)}<div class="row"><button class="btn" data-play="${t}"${!win&&G.slot!=null?` data-slot="${G.slot}"`:''}>Play again</button>${h?`<button class="btn alt" data-alm="${rid}">Read about ${h.n.toLowerCase()}</button>`:''}<button class="btn alt" data-close>Back to garden</button></div></div>`);
+}
+function emptyPlot(i){
+  open(`<div class="bar"><h3>Empty plot</h3><button class="x" data-close aria-label="Close">×</button></div><div class="spr">${plantSVG(null,0)}</div><div class="end"><div class="q">Plant a herb here</div><p>Win a round of any game and a new herb will grow in this plot.</p><div class="row">${Object.entries(TITLES).map(([k,v],j)=>`<button class="btn${j?' alt':''}" data-play="${k}" data-slot="${i}">${v}</button>`).join('')}</div></div>`);
+}
+function almanac(id){
+  const h=H.find(x=>x.id==id),s=st[id]||0;
+  if(!s)return;
+  open(`<div class="bar"><h3>Garden almanac</h3><button class="x" data-close aria-label="Close">×</button></div><div class="alm"><div class="spr">${plantSVG(h,s)}</div><h2 style="margin-top:14px">${h.n}</h2><div class="lat">${h.l}</div><div>${F[h.f]}</div><div class="grow">${STAGE.slice(1).map((x,k)=>`<i class="${s>k?'on':''}">${x}</i>`).join('')}</div><h4>Watering</h4><p style="margin:0"><b>${NEEDL[NEED[id]]}.</b> ${TIP[id]}</p><h4>How to spot it</h4><ul>${h.clues.map(c=>`<li>${c}</li>`).join('')}</ul><h4>Did you know?</h4><ul>${h.tr.map(t=>`<li>${t.why}</li>`).join('')}<li>${FN[h.f]}</li></ul></div>`);
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const d=b.dataset;
+  if(d.play){play(d.play,d.slot!=null?+d.slot:null)}
+  else if(d.f){if(!wm&&!arr)flowerCard(d.f)}
+  else if(d.fc){flowerCard(d.fc)}
+  else if(d.p!=null){const i=+d.p;if(wm){waterOne(i)}else if(arr){if(sel===null){if(layout[i])sel=i}else if(sel===i)sel=null;else{[layout[sel],layout[i]]=[layout[i],layout[sel]];sel=null;save()}renderGarden()}else layout[i]?almanac(layout[i]):emptyPlot(i)}
+  else if('close'in d)close();
+  else if(d.alm){G=null;almanac(d.alm)}
+  else if(d.o!=null)answer(+d.o);
+  else if('next'in d){G.i++;G.i>=G.qs.length?finish():draw()}
+  else if(d.l){G.sel=d.l;drawMatch()}
+  else if(d.r)matchR(d.r,b);
+});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!ov.hidden)close()});
+$('arrange').addEventListener('click',()=>{if(busy)return;if(wm){wm=false;can.style.left=can.style.top=''}arr=!arr;sel=null;renderGarden()});
+const NEED={basil:1,mint:1,parsley:1,coriander:1,chives:1,fennel:1,dill:2,lemonbalm:2,bay:2,oregano:3,tarragon:3,rosemary:3,thyme:3,sage:3,lavender:3};
+const NEEDL={1:'Thirsty — water every day',2:'Water every 2 days',3:'Drought-tolerant — water every 3 days'};
+function dry(id){return !wat[id]||Date.now()-wat[id]>=NEED[id]*864e5}
+const TIP={basil:'Basil likes evenly moist soil. Water at the base in the morning, not over the leaves at night.',mint:'Mint loves moisture — don’t let its soil dry out, especially in pots.',rosemary:'Rosemary is drought-tolerant. Let the soil dry out between waterings; soggy roots can rot.',thyme:'Thyme is a Mediterranean plant that prefers to be on the dry side. Water sparingly.',sage:'Once established, sage copes with dry spells. Too much water causes root rot.',lavender:'Lavender wants dry, free-draining soil. Overwatering is the most common way to lose it.',oregano:'Oregano is drought-tolerant. Let the top of the soil dry before watering again.',parsley:'Parsley likes soil that stays evenly moist.',coriander:'Keep coriander moist — dry soil makes it run to seed (bolt) even faster.',dill:'Dill likes regular water, especially while young; it dislikes sitting in wet soil.',chives:'Chives like regular moisture and recover quickly if they wilt.',bay:'Bay in a pot: water when the top few centimetres feel dry, and go easy in winter.',lemonbalm:'Lemon balm tolerates some dryness but appreciates a good drink in hot spells.',fennel:'Keep Florence fennel well watered — steady moisture gives plump bulbs and stops it bolting.',tarragon:'Tarragon hates wet feet, particularly in winter. Water only when the soil is dry.'};
+const can=$('can'),toast=$('gtoast'),wait=t=>new Promise(r=>setTimeout(r,t)),RMQ=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;let tt=0;
+function say(html){toast.innerHTML=html;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,10000)}
+toast.addEventListener('click',()=>toast.hidden=true);
+function due(id){const d=Math.ceil((NEED[id]*864e5-(Date.now()-wat[id]))/864e5);return d<=1?'tomorrow':`in ${d} days`}
+can.addEventListener('click',async()=>{
+  if(busy)return;
+  if(!layout.some(Boolean))return say('<b>Nothing to water yet</b>Win a round of any game to plant your first herb.');
+  wm=!wm;arr=false;sel=null;toast.hidden=true;
+  if(!wm){can.style.left=can.style.top=''}
+  renderGarden();
+});
+async function waterOne(i){
+  if(busy)return;
+  const id=layout[i];
+  if(!id)return say('<b>Nothing planted here yet</b>Tap the can to finish watering, then tap this plot to choose a game.');
+  const h=H.find(x=>x.id==id);
+  if(!dry(id))return say(`<b>${h.n} doesn’t need water yet</b>${TIP[id]} Its next drink is due ${due(id)}.`);
+  busy=true;toast.hidden=true;can.classList.add('busy');
+  const el=$('plots').querySelector(`[data-p="${i}"]`);
+  if(!RMQ()){
+    const P=POS[i],top=P.y-P.w*.95-8;
+    can.style.left=(P.x-10)/4+'%';can.style.top=(top-26)/8+'%';await wait(1050);
+    can.classList.add('pour');await wait(550);
+    for(let k=0;k<12;k++){const d=document.createElement('i');d.className='drop';d.style.left=(P.x-8+k%5*4)/4+'%';d.style.top=(top+k%2*4)/8+'%';d.style.animationDelay=k*110+'ms';$('garden').appendChild(d);setTimeout(()=>d.remove(),2400)}
+    await wait(1300);el&&el.classList.add('wet','perk');can.classList.remove('pour');await wait(800);
+  }
+  wat[id]=Date.now();wcount++;const nf=checkFlowers();fnew=nf;save();can.classList.remove('busy');busy=false;renderGarden();
+  say(`<b>${h.n} watered!</b>${TIP[id]} ${NEED[id]==1?'It will be thirsty again tomorrow.':`It won’t need more for ${NEED[id]} days.`}${nf.map(x=>`<br><b>You earned a special flower: ${FLW.find(f=>f.id==x).n}!</b> It’s planted by the garden wall.`).join('')}`);
+}
+const rs=$('reset');let armed=0;
+rs.addEventListener('click',()=>{if(!armed){armed=1;rs.textContent='Tap again to reset';setTimeout(()=>{armed=0;rs.textContent='Reset garden'},3000);return}st={basil:1};played=0;wat={};wm=false;perf=0;wcount=0;won=[];fl=[];layout=fix([]);arr=false;sel=null;armed=0;rs.textContent='Reset garden';save();renderGarden()});
+
+function start(d){
+  let s=d&&d.st?d:null;
+  if(!s){try{s=JSON.parse(localStorage.getItem('herbGarden.v1'))}catch(e){}}
+  st=s&&s.st?s.st:{basil:1};played=s&&s.played||0;layout=fix(s&&s.layout?s.layout:H.map(h=>st[h.id]>0?h.id:null));wat=s&&s.wat||{};perf=s&&s.perf||0;wcount=s&&s.wcount||0;won=s&&s.won||[];fl=s&&s.fl||[];checkFlowers();if(typeof wat=='number'){const t=wat;wat={};for(const id of layout)if(id)wat[id]=t}renderGarden();
+}
+window.claude?.hot?.snapshot(()=>({st,played,layout,wat,perf,wcount,won,fl}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+{
+const K='herbGarden.unwrapped',g=document.getElementById('gift'),box=document.getElementById('gbox'),card=document.getElementById('gcard'),go=document.getElementById('gopen'),cv=document.getElementById('gsnow'),cx=cv.getContext('2d');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,Ht=0,flakes=[],conf=[],raf=0,running=false;
+function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;Ht=innerHeight;cv.width=W*d;cv.height=Ht*d;cx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:Math.round(W*Ht/8000)},()=>({x:Math.random()*W,y:Math.random()*Ht,r:1+Math.random()*2.6,s:.3+Math.random()*.9,p:Math.random()*6.3}))}
+function tick(){
+  cx.clearRect(0,0,W,Ht);cx.fillStyle='rgba(255,255,255,.85)';
+  for(const f of flakes){f.y+=f.s;f.p+=.01;f.x+=Math.sin(f.p)*.4;if(f.y>Ht+5){f.y=-5;f.x=Math.random()*W}cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  conf=conf.filter(c=>c.y<Ht+30&&c.life-->0);
+  for(const c of conf){c.vy+=.18;c.vx*=.99;c.x+=c.vx;c.y+=c.vy;c.a+=c.va;cx.save();cx.translate(c.x,c.y);cx.rotate(c.a);cx.fillStyle=c.c;cx.fillRect(-c.w/2,-c.h/2,c.w,c.h*Math.abs(Math.cos(c.a*1.3))+1);cx.restore()}
+  if(running)raf=requestAnimationFrame(tick);
+}
+function burst(){const r=box.getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height/2,C=['#1e7a3c','#2e9d4f','#f4c430','#ffe07a','#ffffff'];for(let i=0;i<170;i++){const a=Math.random()*6.3,v=4+Math.random()*9;conf.push({x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,a:Math.random()*6,va:(Math.random()-.5)*.4,w:6+Math.random()*6,h:8+Math.random()*8,c:C[i%C.length],life:260})}}
+function popCard(){card.hidden=false;void card.offsetWidth;card.classList.add('pop');go.focus({preventScroll:true})}
+function show(){
+  g.hidden=false;g.classList.remove('bye','opened','rm');card.hidden=true;card.classList.remove('pop');conf=[];
+  document.documentElement.classList.add('gifting');
+  if(RM){g.classList.add('opened','rm');popCard();return}
+  size();running=true;cancelAnimationFrame(raf);tick();
+}
+box.addEventListener('click',()=>{if(g.classList.contains('opened'))return;g.classList.add('opened');setTimeout(burst,650);setTimeout(popCard,1150)});
+go.addEventListener('click',()=>{
+  try{localStorage.setItem(K,'1')}catch(e){}
+  g.classList.add('bye');
+  setTimeout(()=>{g.hidden=true;running=false;cancelAnimationFrame(raf);conf=[];document.documentElement.classList.remove('gifting')},RM?0:800);
+});
+document.getElementById('rewrap').addEventListener('click',()=>{try{localStorage.removeItem(K)}catch(e){}scrollTo(0,0);show()});
+addEventListener('resize',()=>{if(running)size()});
+g.addEventListener('touchmove',e=>{if(!card.contains(e.target))e.preventDefault()},{passive:false});
+if(!g.hidden)show();
+}
+</script>
+<div id="pwa" hidden role="region" aria-label="Install the app"><span id="pwat"></span><button id="pwai" hidden>Install</button><button id="pwax" aria-label="Dismiss">×</button></div>
+<script>
+{
+const box=document.getElementById('pwa'),txt=document.getElementById('pwat'),btn=document.getElementById('pwai');
+const hosted=window.isSecureContext&&location.protocol!=='file:'&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)&&window.top===window.self;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let off=false,later=null;try{off=localStorage.getItem('herbGarden.installDismissed')==='1'}catch(e){}
+if(hosted&&!standalone&&!off){
+  if(ios){txt.innerHTML='Install on your iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>.';box.hidden=false}
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();later=e;txt.textContent='Install The Herb Garden on this device.';btn.hidden=false;box.hidden=false});
+}
+btn.addEventListener('click',()=>{if(!later)return;later.prompt();later.userChoice.finally(()=>{later=null;box.hidden=true})});
+document.getElementById('pwax').addEventListener('click',()=>{box.hidden=true;try{localStorage.setItem('herbGarden.installDismissed','1')}catch(e){}});
+addEventListener('appinstalled',()=>{box.hidden=true});
+if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
